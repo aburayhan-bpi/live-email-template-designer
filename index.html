@@ -255,12 +255,12 @@
       function EmailTemplateDesigner() {
         // State for template configuration
         const [template, setTemplate] = useState({
-          subject: "New message from {tname}!",
+          subject: "New message from {name}!",
           greeting: "Hello Abu Rayhan,",
-          message: "You got a new message from {tname}!",
-          userEmail: "User email: {temail}!",
+          message: "You got a new message from {name}!",
+          userEmail: "User email: {email}!",
           content: "{(message)}",
-          closing: "Best wishes, {tname}!",
+          closing: "Best wishes, {name}!",
           toEmail: "aburayhan.bpl@gmail.com",
           fromName: "",
           fromEmail: "Use Default Email Address 😊",
