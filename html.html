@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email Template Designer</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      :root {
+        --primary: #4361ee;
+        --secondary: #3a0ca3;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --success: #4cc9f0;
+        --border: #dee2e6;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: var(--dark);
+        background-color: #f5f7fa;
+        padding: 0;
+        margin: 0;
+      }
+
+      .container {
+        min-height: 100vh;
+      }
+
+      .header {
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        color: white;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2.5rem;
+      }
+
+      .header p {
+        margin: 0;
+        opacity: 0.9;
+      }
+
+      .main {
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .designer-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+
+      @media (max-width: 968px) {
+        .designer-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .controls-panel {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .controls-panel h2 {
+        margin-top: 0;
+        color: var(--secondary);
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 0.75rem;
+      }
+
+      .control-group {
+        margin-bottom: 1.25rem;
+      }
+
+      .control-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .input-field,
+      .textarea-field {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+      }
+
+      .input-field:focus,
+      .textarea-field:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+      }
+
+      .textarea-field {
+        resize: vertical;
+        min-height: 80px;
+      }
+
+      .preview-panel {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .preview-header h2 {
+        margin: 0;
+        color: var(--secondary);
+      }
+
+      .preview-options {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .preview-toggle {
+        padding: 0.5rem 1rem;
+        background: #f0f0f0;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+
+      .preview-toggle.active {
+        background: var(--primary);
+        color: white;
+      }
+
+      .preview-container {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f9f9f9;
+      }
+
+      .preview-container.desktop {
+        width: 100%;
+      }
+
+      .preview-container.mobile {
+        width: 375px;
+        margin: 0 auto;
+      }
+
+      .email-preview {
+        background: white;
+        padding: 2rem;
+      }
+
+      .email-header {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .email-header h3 {
+        margin: 0;
+        color: #333;
+      }
+
+      .email-body {
+        line-height: 1.6;
+        color: #444;
+      }
+
+      .email-body p {
+        margin: 1rem 0;
+      }
+
+      .message-content {
+        background: #f9f9f9;
+        border-left: 4px solid var(--primary);
+        padding: 1rem;
+        margin: 1.5rem 0;
+        font-style: italic;
+      }
+
+      .email-footer {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #eee;
+        font-size: 0.9rem;
+        color: #666;
+      }
+
+      .email-footer p {
+        margin: 0.5rem 0;
+      }
+
+      .save-button {
+        display: block;
+        width: 100%;
+        padding: 1rem;
+        background: var(--success);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 2rem;
+        transition: background 0.3s;
+      }
+
+      .save-button:hover {
+        background: #3aafd9;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+
+      function EmailTemplateDesigner() {
+        // State for template configuration
+        const [template, setTemplate] = useState({
+          subject: "New message from {tname}!",
+          greeting: "Hello Abu Rayhan,",
+          message: "You got a new message from {tname}!",
+          userEmail: "User email: {temail}!",
+          content: "{(message)}",
+          closing: "Best wishes, {tname}!",
+          toEmail: "aburayhan.bpl@gmail.com",
+          fromName: "",
+          fromEmail: "Use Default Email Address 😊",
+          replyTo: "{(reply_to)}",
+          bcc: "",
+        });
+
+        // State for preview mode
+        const [previewMode, setPreviewMode] = useState("desktop");
+
+        // Update template fields
+        const handleChange = (field, value) => {
+          setTemplate((prev) => ({
+            ...prev,
+            [field]: value,
+          }));
+        };
+
+        // Render the email preview
+        const renderPreview = () => {
+          return (
+            <div className={`preview-container ${previewMode}`}>
+              <div className="email-preview">
+                <div className="email-header">
+                  <h3>{template.subject}</h3>
+                </div>
+                <div className="email-body">
+                  <p>{template.greeting}</p>
+                  <p>{template.message}</p>
+                  <p>{template.userEmail}</p>
+                  <div className="message-content">{template.content}</div>
+                  <p>{template.closing}</p>
+                </div>
+                <div className="email-footer">
+                  <p>To: {template.toEmail}</p>
+                  {template.fromName && <p>From: {template.fromName}</p>}
+                  <p>Reply to: {template.replyTo}</p>
+                  {template.bcc && <p>BCC: {template.bcc}</p>}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const handleSave = () => {
+          alert("Template saved successfully!");
+          console.log("Template data:", template);
+        };
+
+        return (
+          <div className="container">
+            <header className="header">
+              <h1>Email Template Designer</h1>
+              <p>Create and customize your email templates with live preview</p>
+            </header>
+
+            <main className="main">
+              <div className="designer-layout">
+                <div className="controls-panel">
+                  <h2>Template Configuration</h2>
+
+                  <div className="control-group">
+                    <label>Subject *</label>
+                    <input
+                      type="text"
+                      value={template.subject}
+                      onChange={(e) => handleChange("subject", e.target.value)}
+                      className="input-field"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>Greeting</label>
+                    <input
+                      type="text"
+                      value={template.greeting}
+                      onChange={(e) => handleChange("greeting", e.target.value)}
+                      className="input-field"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>Message</label>
+                    <textarea
+                      value={template.message}
+                      onChange={(e) => handleChange("message", e.target.value)}
+                      className="textarea-field"
+                      rows="3"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>User Email</label>
+                    <input
+                      type="text"
+                      value={template.userEmail}
+                      onChange={(e) =>
+                        handleChange("userEmail", e.target.value)
+                      }
+                      className="input-field"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>Content</label>
+                    <textarea
+                      value={template.content}
+                      onChange={(e) => handleChange("content", e.target.value)}
+                      className="textarea-field"
+                      rows="3"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>Closing</label>
+                    <input
+                      type="text"
+                      value={template.closing}
+                      onChange={(e) => handleChange("closing", e.target.value)}
+                      className="input-field"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>To Email *</label>
+                    <input
+                      type="email"
+                      value={template.toEmail}
+                      onChange={(e) => handleChange("toEmail", e.target.value)}
+                      className="input-field"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>From Name</label>
+                    <input
+                      type="text"
+                      value={template.fromName}
+                      onChange={(e) => handleChange("fromName", e.target.value)}
+                      className="input-field"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>From Email *</label>
+                    <input
+                      type="text"
+                      value={template.fromEmail}
+                      onChange={(e) =>
+                        handleChange("fromEmail", e.target.value)
+                      }
+                      className="input-field"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>Reply To</label>
+                    <input
+                      type="text"
+                      value={template.replyTo}
+                      onChange={(e) => handleChange("replyTo", e.target.value)}
+                      className="input-field"
+                    />
+                  </div>
+
+                  <div className="control-group">
+                    <label>BCC</label>
+                    <input
+                      type="text"
+                      value={template.bcc}
+                      onChange={(e) => handleChange("bcc", e.target.value)}
+                      className="input-field"
+                    />
+                  </div>
+
+                  <button className="save-button" onClick={handleSave}>
+                    Save Template
+                  </button>
+                </div>
+
+                <div className="preview-panel">
+                  <div className="preview-header">
+                    <h2>Live Preview</h2>
+                    <div className="preview-options">
+                      <button
+                        className={`preview-toggle ${
+                          previewMode === "desktop" ? "active" : ""
+                        }`}
+                        onClick={() => setPreviewMode("desktop")}
+                      >
+                        Desktop
+                      </button>
+                      <button
+                        className={`preview-toggle ${
+                          previewMode === "mobile" ? "active" : ""
+                        }`}
+                        onClick={() => setPreviewMode("mobile")}
+                      >
+                        Mobile
+                      </button>
+                    </div>
+                  </div>
+                  {renderPreview()}
+                </div>
+              </div>
+            </main>
+          </div>
+        );
+      }
+
+      // Render the React component
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<EmailTemplateDesigner />);
+    </script>
+  </body>
+</html>
